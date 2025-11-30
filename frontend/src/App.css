@@ -19,7 +19,7 @@
 
 /* Terminal Content */
 .terminal-content {
-  max-width: 800px;
+  max-width: 900px;
 }
 
 .terminal-prompt {
@@ -36,33 +36,141 @@
   color: #c9d1d9;
 }
 
-/* Todo Output */
-.todo-output {
-  background-color: #161b22;
-  border: 1px solid #30363d;
+/* Error Box */
+.error-box {
+  background-color: #3d1b1b;
+  border: 1px solid #f85149;
   border-radius: 6px;
   padding: 1rem;
   margin-bottom: 1.5rem;
+  color: #f85149;
 }
 
-.todo-output p {
-  margin-bottom: 0.5rem;
+/* Add Todo Form */
+.add-todo-form {
+  margin-bottom: 2rem;
+}
+
+.input-group {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.todo-input {
+  flex: 1;
+  background-color: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  color: #c9d1d9;
+  font-family: 'Courier New', Courier, monospace;
   font-size: 0.95rem;
 }
 
-.todo-output p:last-child {
-  margin-bottom: 0;
+.todo-input:focus {
+  outline: none;
+  border-color: #3fb950;
 }
 
-/* Status Indicators */
-.status-success {
+.todo-input::placeholder {
+  color: #6e7681;
+}
+
+.btn-add {
+  background-color: #238636;
+  border: 1px solid #2ea043;
+  color: #ffffff;
+  padding: 0.5rem 1.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.btn-add:hover {
+  background-color: #2ea043;
+}
+
+/* Todo Table */
+.todo-table {
+  background-color: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.table-header {
+  display: grid;
+  grid-template-columns: 100px 1fr 120px;
+  padding: 0.75rem 1rem;
+  background-color: #21262d;
+  border-bottom: 1px solid #30363d;
+  font-weight: bold;
   color: #3fb950;
-  font-weight: bold;
+  font-size: 0.85rem;
 }
 
-.status-pending {
+.todo-row {
+  display: grid;
+  grid-template-columns: 100px 1fr 120px;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #30363d;
+  align-items: center;
+  transition: background-color 0.2s;
+}
+
+.todo-row:last-child {
+  border-bottom: none;
+}
+
+.todo-row:hover {
+  background-color: #1c2128;
+}
+
+.todo-row.completed .col-title {
+  text-decoration: line-through;
+  color: #6e7681;
+}
+
+.col-status,
+.col-title,
+.col-actions {
+  font-size: 0.95rem;
+}
+
+/* Buttons */
+.btn-toggle,
+.btn-delete {
+  background-color: transparent;
+  border: 1px solid #30363d;
+  color: #c9d1d9;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+
+.btn-toggle:hover {
+  border-color: #3fb950;
+  color: #3fb950;
+}
+
+.btn-delete:hover {
+  border-color: #f85149;
   color: #f85149;
-  font-weight: bold;
+}
+
+/* Empty State */
+.empty-state {
+  padding: 2rem;
+  text-align: center;
+  color: #6e7681;
 }
 
 /* Info Box */
@@ -70,14 +178,10 @@
   background-color: #161b22;
   border-left: 3px solid #3fb950;
   padding: 1rem;
-  margin-top: 1.5rem;
 }
 
 .info-box p {
-  margin-bottom: 0.5rem;
+  margin: 0;
   font-size: 0.9rem;
-}
-
-.info-box p:last-child {
-  margin-bottom: 0;
+  color: #6e7681;
 }

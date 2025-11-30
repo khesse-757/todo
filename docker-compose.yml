@@ -19,6 +19,38 @@ services:
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
       - todo-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Express API container
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: todo-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: 4000
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./api:/app
+      - /app/node_modules
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - todo-network
 
   # React frontend container
   frontend:
@@ -31,15 +63,14 @@ services:
       - .env
     environment:
       - CHOKIDAR_USEPOLLING=true
-      - REACT_APP_DB_HOST=${POSTGRES_HOST}
-      - REACT_APP_DB_PORT=${POSTGRES_PORT}
+      - REACT_APP_API_URL=http://localhost:4000/api
     ports:
       - "3000:3000"
     volumes:
       - ./frontend/src:/app/src
       - /app/node_modules
     depends_on:
-      - database
+      - api
     networks:
       - todo-network
 
