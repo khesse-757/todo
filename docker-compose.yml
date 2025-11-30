@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # PostgreSQL database container
+  database:
+    image: postgres:15-alpine
+    container_name: todo-db
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - todo-network
+
+  # React frontend container
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: todo-frontend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - REACT_APP_DB_HOST=${POSTGRES_HOST}
+      - REACT_APP_DB_PORT=${POSTGRES_PORT}
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend/src:/app/src
+      - /app/node_modules
+    depends_on:
+      - database
+    networks:
+      - todo-network
+
+# Persistent volume for database
+volumes:
+  postgres-data:
+
+# Network for containers to communicate
+networks:
+  todo-network:
+    driver: bridge

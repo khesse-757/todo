@@ -1,0 +1,83 @@
+.App {
+  min-height: 100vh;
+  background-color: #0d1117;
+  color: #c9d1d9;
+  padding: 2rem;
+}
+
+/* Terminal Header */
+.terminal-header {
+  margin-bottom: 2rem;
+}
+
+.ascii-art {
+  color: #3fb950;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  margin: 0;
+}
+
+/* Terminal Content */
+.terminal-content {
+  max-width: 800px;
+}
+
+.terminal-prompt {
+  margin-bottom: 1rem;
+  font-size: 1rem;
+}
+
+.prompt-symbol {
+  color: #3fb950;
+  margin-right: 0.5rem;
+}
+
+.prompt-text {
+  color: #c9d1d9;
+}
+
+/* Todo Output */
+.todo-output {
+  background-color: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.todo-output p {
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.todo-output p:last-child {
+  margin-bottom: 0;
+}
+
+/* Status Indicators */
+.status-success {
+  color: #3fb950;
+  font-weight: bold;
+}
+
+.status-pending {
+  color: #f85149;
+  font-weight: bold;
+}
+
+/* Info Box */
+.info-box {
+  background-color: #161b22;
+  border-left: 3px solid #3fb950;
+  padding: 1rem;
+  margin-top: 1.5rem;
+}
+
+.info-box p {
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.info-box p:last-child {
+  margin-bottom: 0;
+}
