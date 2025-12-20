@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from './AuthContext';
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:4000/api';
@@ -8,12 +8,23 @@ function TodoList() {
   const [newTodoTitle, setNewTodoTitle] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [editingId, setEditingId] = useState(null);
+  const [editingTitle, setEditingTitle] = useState('');
+  const editInputRef = useRef(null);
 
   const { authFetch, logout, user } = useAuth();
 
   useEffect(() => {
     fetchTodos();
   }, []);
+
+  // Focus input when editing starts
+  useEffect(() => {
+    if (editingId && editInputRef.current) {
+      editInputRef.current.focus();
+      editInputRef.current.select();
+    }
+  }, [editingId]);
 
   const fetchTodos = async () => {
     try {
@@ -96,6 +107,58 @@ function TodoList() {
     }
   };
 
+  const startEditing = (todo) => {
+    setEditingId(todo.id);
+    setEditingTitle(todo.title);
+  };
+
+  const cancelEditing = () => {
+    setEditingId(null);
+    setEditingTitle('');
+  };
+
+  const saveEditing = async (todoId) => {
+    if (!editingTitle.trim()) {
+      cancelEditing();
+      return;
+    }
+
+    // Find original todo to check if title changed
+    const originalTodo = todos.find(t => t.id === todoId);
+    if (originalTodo.title === editingTitle.trim()) {
+      cancelEditing();
+      return;
+    }
+
+    try {
+      const response = await authFetch(`${API_URL}/todos/${todoId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: editingTitle.trim() })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update todo');
+      }
+
+      const updatedTodo = await response.json();
+      setTodos(todos.map(t => t.id === todoId ? updatedTodo : t));
+      cancelEditing();
+    } catch (err) {
+      setError(err.message);
+      console.error('Error updating todo:', err);
+    }
+  };
+
+  const handleEditKeyDown = (e, todoId) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveEditing(todoId);
+    } else if (e.key === 'Escape') {
+      cancelEditing();
+    }
+  };
+
   return (
     <div className="todo-container">
       {/* User info and logout */}
@@ -153,7 +216,27 @@ function TodoList() {
                       {todo.completed ? '[✓]' : '[ ]'}
                     </button>
                   </span>
-                  <span className="col-title">{todo.title}</span>
+                  <span className="col-title">
+                    {editingId === todo.id ? (
+                      <input
+                        ref={editInputRef}
+                        type="text"
+                        value={editingTitle}
+                        onChange={(e) => setEditingTitle(e.target.value)}
+                        onBlur={() => saveEditing(todo.id)}
+                        onKeyDown={(e) => handleEditKeyDown(e, todo.id)}
+                        className="edit-input"
+                      />
+                    ) : (
+                      <span 
+                        className="title-text"
+                        onDoubleClick={() => startEditing(todo)}
+                        title="Double-click to edit"
+                      >
+                        {todo.title}
+                      </span>
+                    )}
+                  </span>
                   <span className="col-actions">
                     <button
                       onClick={() => handleDeleteTodo(todo.id)}
