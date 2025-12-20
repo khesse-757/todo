@@ -1,0 +1,42 @@
+{
+  "source": {
+    "include": ["./app.js", "./server.js"],
+    "includePattern": ".js$"
+  },
+  "opts": {
+    "destination": "./docs",
+    "recurse": true,
+    "template": "node_modules/docdash"
+  },
+  "plugins": ["plugins/markdown"],
+  "templates": {
+    "cleverLinks": true,
+    "monospaceLinks": true,
+    "default": {
+      "outputSourceFiles": true
+    }
+  },
+  "docdash": {
+    "sectionOrder": [
+      "Modules",
+      "Classes",
+      "Functions",
+      "Events"
+    ],
+    "meta": {
+      "title": "Todo API Documentation",
+      "description": "REST API for the Todo application",
+      "keyword": "todo, api, express, rest"
+    },
+    "search": true,
+    "collapse": false,
+    "typedefs": true,
+    "removeQuotes": "none",
+    "menu": {
+      "GitHub": {
+        "href": "https://github.com/khesse-757/todo",
+        "target": "_blank"
+      }
+    }
+  }
+}

@@ -4,13 +4,13 @@ A terminal-themed todo list application built as a full-stack learning project.
 
 **Status:** In Development | **Version:** See [VERSION](VERSION) | **Releases:** [View Releases](https://github.com/khesse-757/todo/releases)
 
-**Live Site:** Coming soon at `todo.kahdev.me`
-
 ## Table of Contents
 
 - [Tech Stack](#tech-stack)
 - [Features](#features)
+- [Documentation](#documentation)
 - [Local Development](#local-development)
+- [Testing](#testing)
 - [Project Structure](#project-structure)
 - [API Reference](#api-reference)
 - [Architecture](#architecture)
@@ -25,6 +25,9 @@ A terminal-themed todo list application built as a full-stack learning project.
 | Database        | PostgreSQL         | Data persistence            |
 | Auth            | JWT, bcrypt        | Authentication and security |
 | Dev Environment | Docker Compose     | Container orchestration     |
+| Testing         | Jest, Supertest, React Testing Library | Automated tests |
+| Documentation   | JSDoc, Docdash     | Auto-generated API docs     |
+| CI/CD           | GitHub Actions     | Automated testing and docs  |
 | Deployment      | Supabase, GitHub Pages | Production hosting (planned) |
 
 ## Features
@@ -35,20 +38,33 @@ A terminal-themed todo list application built as a full-stack learning project.
 - JWT-based authentication
 - Password hashing with bcrypt
 - Full CRUD operations for todos
+- Inline editing of todo titles
 - User-isolated todo lists
 - Terminal-inspired UI with ASCII art
 - Docker-based development environment
 - PostgreSQL with proper schema design
 - Persistent data storage via Docker volumes
+- Automated testing (API and frontend)
+- Auto-generated API documentation
 
 ### Planned
 
 - Deploy API to Supabase
 - Deploy frontend to GitHub Pages
 - Configure subdomain (todo.kahdev.me)
-- Edit todo titles inline
 - Due dates and priorities
 - OAuth providers (Google, GitHub)
+
+## Documentation
+
+- **[API Documentation](api/docs/index.html)** - Auto-generated JSDoc reference
+- **[Architecture](ARCHITECTURE.md)** - System design with Mermaid diagrams
+
+To regenerate API documentation locally:
+```bash
+cd api
+npm run docs
+```
 
 ## Local Development
 
@@ -138,40 +154,82 @@ JOIN users ON todos.user_id = users.id;
 \q
 ```
 
+## Testing
+
+### Run All Tests
+```bash
+# API tests
+cd api
+npm test
+
+# Frontend tests
+cd frontend
+npm run test:ci
+```
+
+### Test Coverage
+```bash
+# API coverage
+cd api
+npm run test:coverage
+
+# Frontend coverage
+cd frontend
+npm run test:ci
+```
+
+### Continuous Integration
+
+Tests run automatically on:
+- Push to `main` branch
+- Pull requests targeting `main`
+
+See [GitHub Actions](https://github.com/khesse-757/todo/actions) for test results.
+
 ## Project Structure
 ```
 todo/
+├── .github/
+│   └── workflows/
+│       ├── release.yml      # Auto-release on VERSION change
+│       ├── test.yml         # Run tests on push/PR
+│       └── docs.yml         # Generate API documentation
+│
 ├── frontend/                 # React application
 │   ├── src/
+│   │   ├── __tests__/       # Frontend tests
 │   │   ├── App.js           # Root component
 │   │   ├── App.css          # Styles
-│   │   ├── AuthContext.js   # Authentication state management
-│   │   ├── AuthForm.js      # Login and register forms
+│   │   ├── AuthContext.js   # Authentication state
+│   │   ├── AuthForm.js      # Login/register forms
 │   │   ├── TodoList.js      # Todo CRUD interface
 │   │   ├── index.js         # Entry point
-│   │   └── index.css        # Global styles
+│   │   └── setupTests.js    # Test configuration
 │   ├── public/
 │   │   └── index.html       # HTML template
 │   ├── Dockerfile
 │   └── package.json
 │
 ├── api/                      # Express REST API
-│   ├── server.js            # Routes and middleware
+│   ├── __tests__/           # API tests
+│   ├── docs/                # Generated documentation
+│   ├── app.js               # Express app module
+│   ├── server.js            # Server entry point
+│   ├── jsdoc.json           # Documentation config
 │   ├── Dockerfile
 │   └── package.json
 │
-├── database/                 # PostgreSQL configuration
+├── database/
 │   ├── init.sql             # Schema and seed data
 │   └── .env.example
-│
-├── .github/
-│   └── workflows/
-│       └── release.yml      # Auto-release on version tags
 │
 ├── docker-compose.yml        # Container orchestration
 ├── .env.example              # Environment template
 ├── .gitignore
+├── bump-version.sh           # Version management script
 ├── VERSION                   # Current version
+├── LICENSE                   # MIT license
+├── ARCHITECTURE.md           # Architecture documentation
 └── README.md
 ```
 
@@ -255,6 +313,8 @@ GET /api/health
 ```
 
 ## Architecture
+
+For detailed architecture documentation with diagrams, see [ARCHITECTURE.md](ARCHITECTURE.md).
 ```
 ┌─────────────────────────────────────────┐
 │  Browser                                │
@@ -278,16 +338,6 @@ GET /api/health
 │  PostgreSQL (Data, Relationships)       │
 └─────────────────────────────────────────┘
 ```
-
-### Authentication Flow
-
-1. User submits credentials to `/api/login`
-2. API verifies password hash with bcrypt
-3. API creates JWT token containing user ID
-4. Frontend stores token in localStorage
-5. Frontend includes token in Authorization header
-6. API middleware verifies token on protected routes
-7. API extracts user ID from token for database queries
 
 ## Design Philosophy
 

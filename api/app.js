@@ -1,13 +1,27 @@
+/**
+ * @fileoverview Express application module for the Todo API.
+ * @module app
+ */
+
 const express = require('express');
 const cors = require('cors');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
-// Configuration
+/** @constant {string} JWT_SECRET - Secret key for signing JWT tokens */
 const JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
+
+/** @constant {string} JWT_EXPIRES_IN - JWT token expiration time */
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '24h';
+
+/** @constant {number} SALT_ROUNDS - Number of bcrypt salt rounds */
 const SALT_ROUNDS = 10;
 
+/**
+ * Creates and configures the Express application.
+ * @param {Object} pool - PostgreSQL connection pool
+ * @returns {Object} Configured Express application
+ */
 const createApp = (pool) => {
   const app = express();
 
@@ -15,7 +29,14 @@ const createApp = (pool) => {
   app.use(cors());
   app.use(express.json());
 
-  // Auth middleware
+  /**
+   * Authentication middleware that verifies JWT tokens.
+   * Extracts user information from valid tokens and attaches to request.
+   * @param {Object} req - Express request object
+   * @param {Object} res - Express response object
+   * @param {Function} next - Express next middleware function
+   * @returns {void}
+   */
   const authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
@@ -33,7 +54,19 @@ const createApp = (pool) => {
     }
   };
 
-  // Health check
+  /**
+   * Health check endpoint.
+   * @name GET /api/health
+   * @function
+   * @returns {Object} Status object with ok status, message, and timestamp
+   * @example
+   * // Response
+   * {
+   *   "status": "ok",
+   *   "message": "API is running",
+   *   "timestamp": "2024-01-01T00:00:00.000Z"
+   * }
+   */
   app.get('/api/health', (req, res) => {
     res.json({
       status: 'ok',
@@ -42,7 +75,32 @@ const createApp = (pool) => {
     });
   });
 
-  // Register
+  /**
+   * Register a new user.
+   * @name POST /api/register
+   * @function
+   * @param {string} req.body.email - User's email address
+   * @param {string} req.body.password - User's password (min 6 characters)
+   * @returns {Object} Success message and user data
+   * @throws {400} Email and password are required
+   * @throws {400} Password must be at least 6 characters
+   * @throws {409} User with this email already exists
+   * @example
+   * // Request body
+   * {
+   *   "email": "user@example.com",
+   *   "password": "password123"
+   * }
+   * // Response
+   * {
+   *   "message": "User registered successfully.",
+   *   "user": {
+   *     "id": "uuid",
+   *     "email": "user@example.com",
+   *     "created_at": "2024-01-01T00:00:00.000Z"
+   *   }
+   * }
+   */
   app.post('/api/register', async (req, res) => {
     try {
       const { email, password } = req.body;
@@ -90,7 +148,31 @@ const createApp = (pool) => {
     }
   });
 
-  // Login
+  /**
+   * Authenticate user and return JWT token.
+   * @name POST /api/login
+   * @function
+   * @param {string} req.body.email - User's email address
+   * @param {string} req.body.password - User's password
+   * @returns {Object} Success message, JWT token, and user data
+   * @throws {400} Email and password are required
+   * @throws {401} Invalid email or password
+   * @example
+   * // Request body
+   * {
+   *   "email": "user@example.com",
+   *   "password": "password123"
+   * }
+   * // Response
+   * {
+   *   "message": "Login successful.",
+   *   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+   *   "user": {
+   *     "id": "uuid",
+   *     "email": "user@example.com"
+   *   }
+   * }
+   */
   app.post('/api/login', async (req, res) => {
     try {
       const { email, password } = req.body;
@@ -138,7 +220,16 @@ const createApp = (pool) => {
     }
   });
 
-  // Get current user
+  /**
+   * Get current authenticated user's information.
+   * @name GET /api/me
+   * @function
+   * @requires Authentication
+   * @returns {Object} User data
+   * @throws {401} Access denied. No token provided.
+   * @throws {403} Invalid or expired token.
+   * @throws {404} User not found.
+   */
   app.get('/api/me', authenticateToken, async (req, res) => {
     try {
       const result = await pool.query(
@@ -158,7 +249,25 @@ const createApp = (pool) => {
     }
   });
 
-  // Get todos
+  /**
+   * Get all todos for authenticated user.
+   * @name GET /api/todos
+   * @function
+   * @requires Authentication
+   * @returns {Array<Object>} Array of todo objects
+   * @example
+   * // Response
+   * [
+   *   {
+   *     "id": "uuid",
+   *     "user_id": "uuid",
+   *     "title": "Buy groceries",
+   *     "completed": false,
+   *     "created_at": "2024-01-01T00:00:00.000Z",
+   *     "updated_at": "2024-01-01T00:00:00.000Z"
+   *   }
+   * ]
+   */
   app.get('/api/todos', authenticateToken, async (req, res) => {
     try {
       const result = await pool.query(
@@ -172,7 +281,29 @@ const createApp = (pool) => {
     }
   });
 
-  // Create todo
+  /**
+   * Create a new todo for authenticated user.
+   * @name POST /api/todos
+   * @function
+   * @requires Authentication
+   * @param {string} req.body.title - Todo title
+   * @returns {Object} Created todo object
+   * @throws {400} Title is required
+   * @example
+   * // Request body
+   * {
+   *   "title": "Buy groceries"
+   * }
+   * // Response
+   * {
+   *   "id": "uuid",
+   *   "user_id": "uuid",
+   *   "title": "Buy groceries",
+   *   "completed": false,
+   *   "created_at": "2024-01-01T00:00:00.000Z",
+   *   "updated_at": "2024-01-01T00:00:00.000Z"
+   * }
+   */
   app.post('/api/todos', authenticateToken, async (req, res) => {
     try {
       const { title } = req.body;
@@ -194,7 +325,17 @@ const createApp = (pool) => {
     }
   });
 
-  // Update todo
+  /**
+   * Update a todo (title or completion status).
+   * @name PUT /api/todos/:id
+   * @function
+   * @requires Authentication
+   * @param {string} req.params.id - Todo ID
+   * @param {boolean} [req.body.completed] - Completion status
+   * @param {string} [req.body.title] - New title
+   * @returns {Object} Updated todo object
+   * @throws {404} Todo not found
+   */
   app.put('/api/todos/:id', authenticateToken, async (req, res) => {
     try {
       const { id } = req.params;
@@ -230,7 +371,15 @@ const createApp = (pool) => {
     }
   });
 
-  // Delete todo
+  /**
+   * Delete a todo.
+   * @name DELETE /api/todos/:id
+   * @function
+   * @requires Authentication
+   * @param {string} req.params.id - Todo ID
+   * @returns {Object} Success message and deleted todo
+   * @throws {404} Todo not found
+   */
   app.delete('/api/todos/:id', authenticateToken, async (req, res) => {
     try {
       const { id } = req.params;

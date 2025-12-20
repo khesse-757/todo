@@ -101,6 +101,32 @@ flowchart LR
     I --> J[Render todo list]
 ```
 
+### Update Todo
+```mermaid
+flowchart LR
+    A[User clicks checkbox] --> B[handleToggleTodo]
+    B --> C[fetch PUT /api/todos/:id]
+    C --> D[Validate token]
+    D --> E[Verify todo ownership]
+    E --> F[UPDATE todos SET completed]
+    F --> G[Return updated todo]
+    G --> H[Update state]
+    H --> I[Re-render row]
+```
+
+### Delete Todo
+```mermaid
+flowchart LR
+    A[User clicks DEL] --> B[handleDeleteTodo]
+    B --> C[fetch DELETE /api/todos/:id]
+    C --> D[Validate token]
+    D --> E[Verify todo ownership]
+    E --> F[DELETE FROM todos]
+    F --> G[Return success]
+    G --> H[Filter from state]
+    H --> I[Re-render list]
+```
+
 ## Database Schema
 ```mermaid
 erDiagram
@@ -278,29 +304,84 @@ flowchart TD
     FE --> Ready[All Services Running]
 ```
 
+## Testing Architecture
+
+### Test Structure
+```mermaid
+flowchart TD
+    subgraph "API Tests (Jest + Supertest)"
+        AH[health.test.js]
+        AA[auth.test.js]
+        AT[todos.test.js]
+    end
+
+    subgraph "Frontend Tests (Jest + RTL)"
+        FA[App.test.js]
+        FF[AuthForm.test.js]
+        FT[TodoList.test.js]
+    end
+
+    subgraph "CI Pipeline"
+        Push[Push to main] --> Workflow[GitHub Actions]
+        Workflow --> APITests[Run API Tests]
+        Workflow --> FETests[Run Frontend Tests]
+        APITests --> Results[Report Results]
+        FETests --> Results
+    end
+```
+
+### Mock Strategy
+```mermaid
+flowchart LR
+    subgraph "API Tests"
+        MockPool[Mock DB Pool] --> AppModule[app.js]
+        AppModule --> Supertest[Supertest]
+    end
+
+    subgraph "Frontend Tests"
+        MockAuth[Mock useAuth] --> Components[React Components]
+        MockFetch[Mock authFetch] --> Components
+        Components --> RTL[React Testing Library]
+    end
+```
+
 ## File Structure
 ```
 todo/
 ├── .github/
 │   └── workflows/
-│       └── release.yml          # Auto-release on VERSION change
+│       ├── release.yml          # Auto-release on VERSION change
+│       ├── test.yml             # Run tests on push/PR
+│       └── docs.yml             # Generate API documentation
 │
 ├── frontend/                     # React application
 │   ├── src/
+│   │   ├── __tests__/           # Frontend tests
+│   │   │   ├── App.test.js
+│   │   │   ├── AuthForm.test.js
+│   │   │   └── TodoList.test.js
 │   │   ├── App.js               # Root component, routing
 │   │   ├── App.css              # All styles
 │   │   ├── AuthContext.js       # Auth state management
 │   │   ├── AuthForm.js          # Login/register forms
 │   │   ├── TodoList.js          # Main todo interface
 │   │   ├── index.js             # Entry point
-│   │   └── index.css            # Base styles
+│   │   ├── index.css            # Base styles
+│   │   └── setupTests.js        # Test configuration
 │   ├── public/
 │   │   └── index.html           # HTML template
 │   ├── Dockerfile               # Frontend container
 │   └── package.json
 │
 ├── api/                          # Express REST API
-│   ├── server.js                # Routes, middleware, DB connection
+│   ├── __tests__/               # API tests
+│   │   ├── health.test.js
+│   │   ├── auth.test.js
+│   │   └── todos.test.js
+│   ├── docs/                    # Generated JSDoc documentation
+│   ├── app.js                   # Express app module
+│   ├── server.js                # Server entry point
+│   ├── jsdoc.json               # JSDoc configuration
 │   ├── Dockerfile               # API container
 │   └── package.json
 │
@@ -309,8 +390,8 @@ todo/
 │   └── .env.example
 │
 ├── docker-compose.yml           # Container orchestration
-├── .env.example                 # Environment template
-├── .gitignore
+├── .env.example                 # Environment variables template
+├── .gitignore                   # Git ignore rules
 ├── bump-version.sh              # Version management script
 ├── VERSION                      # Current version
 ├── LICENSE                      # MIT license
@@ -330,3 +411,7 @@ todo/
 | Password Hashing | bcrypt | Industry standard, built-in salt |
 | Containerization | Docker Compose | Consistent dev environment |
 | Styling | Plain CSS | Learning focus, no framework overhead |
+| API Testing | Jest + Supertest | Standard Node.js testing stack |
+| Frontend Testing | Jest + RTL | React recommended testing |
+| Documentation | JSDoc + Docdash | Auto-generated from code comments |
+| CI/CD | GitHub Actions | Free, integrated with GitHub |

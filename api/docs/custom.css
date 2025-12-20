@@ -1,0 +1,205 @@
+/* Dark theme for JSDoc documentation */
+:root {
+    --background-color: #0d1117;
+    --secondary-background: #161b22;
+    --border-color: #30363d;
+    --text-color: #c9d1d9;
+    --text-muted: #8b949e;
+    --accent-color: #3fb950;
+    --link-color: #58a6ff;
+    --code-background: #1f2428;
+    --header-background: #161b22;
+}
+
+/* Base styles */
+html, body {
+    background-color: var(--background-color) !important;
+    color: var(--text-color) !important;
+}
+
+/* Navigation */
+nav {
+    background-color: var(--secondary-background) !important;
+    border-right: 1px solid var(--border-color) !important;
+}
+
+nav h2 {
+    color: var(--accent-color) !important;
+}
+
+nav h3 {
+    color: var(--text-color) !important;
+}
+
+nav ul li a {
+    color: var(--text-muted) !important;
+}
+
+nav ul li a:hover,
+nav ul li.active a {
+    color: var(--accent-color) !important;
+}
+
+/* Main content */
+#main {
+    background-color: var(--background-color) !important;
+    color: var(--text-color) !important;
+}
+
+/* Headers */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-color) !important;
+}
+
+h1 {
+    color: var(--accent-color) !important;
+}
+
+/* Links */
+a {
+    color: var(--link-color) !important;
+}
+
+a:hover {
+    color: var(--accent-color) !important;
+}
+
+/* Code blocks */
+pre, code {
+    background-color: var(--code-background) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.prettyprint {
+    background-color: var(--code-background) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+/* Tables */
+table {
+    background-color: var(--secondary-background) !important;
+    border-color: var(--border-color) !important;
+}
+
+th {
+    background-color: var(--header-background) !important;
+    color: var(--accent-color) !important;
+    border-color: var(--border-color) !important;
+}
+
+td {
+    color: var(--text-color) !important;
+    border-color: var(--border-color) !important;
+}
+
+tr:nth-child(even) {
+    background-color: var(--secondary-background) !important;
+}
+
+tr:nth-child(odd) {
+    background-color: var(--background-color) !important;
+}
+
+/* Signature */
+.signature {
+    color: var(--text-muted) !important;
+}
+
+.type-signature {
+    color: var(--accent-color) !important;
+}
+
+/* Parameters */
+.params, .props {
+    background-color: var(--secondary-background) !important;
+    border-color: var(--border-color) !important;
+}
+
+.params th, .props th {
+    background-color: var(--header-background) !important;
+}
+
+/* Description */
+.description {
+    color: var(--text-color) !important;
+}
+
+/* Source */
+.source {
+    background-color: var(--secondary-background) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Search */
+#search {
+    background-color: var(--secondary-background) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+#search:focus {
+    border-color: var(--accent-color) !important;
+}
+
+/* Footer */
+footer {
+    background-color: var(--secondary-background) !important;
+    color: var(--text-muted) !important;
+    border-top: 1px solid var(--border-color) !important;
+}
+
+/* Syntax highlighting overrides */
+.pln { color: var(--text-color) !important; }
+.str { color: #a5d6ff !important; }
+.kwd { color: #ff7b72 !important; }
+.com { color: var(--text-muted) !important; }
+.typ { color: #ffa657 !important; }
+.lit { color: #79c0ff !important; }
+.pun { color: var(--text-color) !important; }
+.opn { color: var(--text-color) !important; }
+.clo { color: var(--text-color) !important; }
+.tag { color: #7ee787 !important; }
+.atn { color: #79c0ff !important; }
+.atv { color: #a5d6ff !important; }
+.dec { color: #ffa657 !important; }
+.var { color: #ffa657 !important; }
+.fun { color: #d2a8ff !important; }
+
+/* Article sections */
+article {
+    background-color: var(--background-color) !important;
+}
+
+section {
+    background-color: var(--background-color) !important;
+}
+
+/* Details/Summary */
+details {
+    background-color: var(--secondary-background) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+summary {
+    color: var(--text-color) !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--background-color);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}

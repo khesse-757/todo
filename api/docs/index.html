@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="utf-8">
+    <title>Home - Todo API Documentation</title>
+    
+    <meta name="description" content="REST API for the Todo application" />
+    
+        <meta name="keywords" content="todo, api, express, rest" />
+        <meta name="keyword" content="todo, api, express, rest" />
+    
+    
+    
+    <script src="scripts/prettify/prettify.js"></script>
+    <script src="scripts/prettify/lang-css.js"></script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc.css">
+    <script src="scripts/nav.js" defer></script>
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  :root {
+    --bg-color: #0d1117;
+    --bg-secondary: #161b22;
+    --border-color: #30363d;
+    --text-color: #c9d1d9;
+    --text-muted: #8b949e;
+    --accent: #3fb950;
+    --link: #7ee787;
+    --code-bg: #1f2428;
+  }
+  html, body {
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+  }
+  nav {
+    background-color: var(--bg-secondary) !important;
+    border-right: 1px solid var(--border-color) !important;
+  }
+  nav h2, nav h3 {
+    color: var(--accent) !important;
+  }
+  nav a {
+    color: var(--text-muted) !important;
+  }
+  nav a:hover, nav .active a {
+    color: var(--accent) !important;
+  }
+  #main {
+    background-color: var(--bg-color) !important;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--text-color) !important;
+  }
+  h1, .page-title {
+    color: var(--accent) !important;
+  }
+  a {
+    color: var(--link) !important;
+  }
+  a:hover {
+    color: var(--accent) !important;
+  }
+  pre, code, .prettyprint {
+    background-color: var(--code-bg) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+  }
+  table {
+    background-color: var(--bg-secondary) !important;
+    border-collapse: collapse !important;
+  }
+  th {
+    background-color: var(--bg-secondary) !important;
+    color: var(--accent) !important;
+    border: 1px solid var(--border-color) !important;
+  }
+  td {
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+  }
+  tr:nth-child(even) {
+    background-color: var(--bg-secondary) !important;
+  }
+  tr:nth-child(odd) {
+    background-color: var(--bg-color) !important;
+  }
+  .type-signature {
+    color: var(--accent) !important;
+  }
+  .signature {
+    color: var(--text-muted) !important;
+  }
+  .description, p, li {
+    color: var(--text-color) !important;
+  }
+  footer {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-muted) !important;
+    border-top: 1px solid var(--border-color) !important;
+  }
+  #search {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+  }
+  .pln { color: var(--text-color) !important; }
+  .str { color: #7ee787 !important; }
+  .kwd { color: #ff7b72 !important; }
+  .com { color: var(--text-muted) !important; }
+  .typ { color: #ffa657 !important; }
+  .lit { color: #79c0ff !important; }
+  .tag { color: #7ee787 !important; }
+  .atn { color: #79c0ff !important; }
+  .atv { color: #a5d6ff !important; }
+  .fun { color: #d2a8ff !important; }
+  article, section, .container-overview {
+    background-color: var(--bg-color) !important;
+  }
+  dl {
+    background-color: var(--bg-secondary) !important;
+    border: 1px solid var(--border-color) !important;
+    padding: 10px !important;
+    border-radius: 4px !important;
+  }
+  dt {
+    color: var(--accent) !important;
+  }
+  dd {
+    color: var(--text-color) !important;
+  }
+  .params, .props {
+    border-color: var(--border-color) !important;
+  }
+  .source-link {
+    color: var(--link) !important;
+  }
+  .ancestors a {
+    color: var(--text-muted) !important;
+  }
+  input, button {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+  }
+</style>
+
+</head>
+<body>
+
+<input type="checkbox" id="nav-trigger" class="nav-trigger" />
+<label for="nav-trigger" class="navicon-button x">
+  <div class="navicon"></div>
+</label>
+
+<label for="nav-trigger" class="overlay"></label>
+
+<nav >
+    
+    <input type="text" id="nav-search" placeholder="Search" />
+    
+    
+    <h2><a href="index.html">Home</a></h2><h2><a href="https://github.com/khesse-757/todo" target="_blank" >GitHub</a></h2><h3>Modules</h3><ul><li><a href="module-app.html">app</a><ul class='methods'><li data-type='method'><a href="module-app.html#~DELETE/api/todos/:id">DELETE /api/todos/:id</a></li><li data-type='method'><a href="module-app.html#~GET/api/health">GET /api/health</a></li><li data-type='method'><a href="module-app.html#~GET/api/me">GET /api/me</a></li><li data-type='method'><a href="module-app.html#~GET/api/todos">GET /api/todos</a></li><li data-type='method'><a href="module-app.html#~POST/api/login">POST /api/login</a></li><li data-type='method'><a href="module-app.html#~POST/api/register">POST /api/register</a></li><li data-type='method'><a href="module-app.html#~POST/api/todos">POST /api/todos</a></li><li data-type='method'><a href="module-app.html#~PUT/api/todos/:id">PUT /api/todos/:id</a></li><li data-type='method'><a href="module-app.html#~createApp">createApp</a></li></ul></li></ul>undefined
+    
+</nav>
+
+<div id="main">
+    
+
+    
+
+
+
+    
+
+
+    <section class="package">
+        <h3> </h3>		
+    </section>
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+    
+    
+</div>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sat Dec 20 2025 12:23:41 GMT-0500 (Eastern Standard Time) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+</footer>
+
+<script>prettyPrint();</script>
+<script src="scripts/polyfill.js"></script>
+<script src="scripts/linenumber.js"></script>
+
+<script src="scripts/search.js" defer></script>
+
+
+
+</body>
+</html>
