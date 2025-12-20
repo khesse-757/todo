@@ -11,7 +11,6 @@ function TodoList() {
 
   const { authFetch, logout, user } = useAuth();
 
-  // Fetch todos on component mount
   useEffect(() => {
     fetchTodos();
   }, []);
@@ -101,44 +100,33 @@ function TodoList() {
     <div className="todo-container">
       {/* User info and logout */}
       <div className="user-bar">
-        <span className="user-email">Logged in as: {user?.email}</span>
+        <span className="user-email">{user?.email}</span>
         <button onClick={logout} className="btn-logout">[LOGOUT]</button>
-      </div>
-
-      <div className="terminal-prompt">
-        <span className="prompt-symbol">$</span>
-        <span className="prompt-text">todo --list</span>
       </div>
 
       {/* Error display */}
       {error && (
         <div className="error-box">
-          <p>❌ Error: {error}</p>
+          <p>Error: {error}</p>
         </div>
       )}
 
       {/* Add new todo form */}
       <form onSubmit={handleAddTodo} className="add-todo-form">
-        <div className="terminal-prompt">
-          <span className="prompt-symbol">$</span>
-          <span className="prompt-text">todo --add</span>
-        </div>
-        <div className="input-group">
-          <input
-            type="text"
-            value={newTodoTitle}
-            onChange={(e) => setNewTodoTitle(e.target.value)}
-            placeholder="Enter new todo..."
-            className="todo-input"
-          />
-          <button type="submit" className="btn-add">ADD</button>
-        </div>
+        <input
+          type="text"
+          value={newTodoTitle}
+          onChange={(e) => setNewTodoTitle(e.target.value)}
+          placeholder="Add a new todo..."
+          className="todo-input"
+        />
+        <button type="submit" className="btn-add">ADD</button>
       </form>
 
       {/* Loading state */}
       {loading ? (
         <div className="todo-output">
-          <p>Loading todos...</p>
+          <p>Loading...</p>
         </div>
       ) : (
         <>
@@ -180,8 +168,10 @@ function TodoList() {
           </div>
 
           {/* Stats */}
-          <div className="info-box">
-            <p>Total: {todos.length} | Completed: {todos.filter(t => t.completed).length} | Pending: {todos.filter(t => !t.completed).length}</p>
+          <div className="stats-bar">
+            <span>Total: {todos.length}</span>
+            <span>Completed: {todos.filter(t => t.completed).length}</span>
+            <span>Pending: {todos.filter(t => !t.completed).length}</span>
           </div>
         </>
       )}

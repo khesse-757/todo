@@ -20,7 +20,6 @@ function AuthForm() {
     try {
       if (isLogin) {
         await login(email, password);
-        // Login successful - App will re-render with authenticated state
       } else {
         await register(email, password);
         setSuccess('Account created! You can now login.');
@@ -42,28 +41,21 @@ function AuthForm() {
 
   return (
     <div className="auth-container">
-      <div className="terminal-prompt">
-        <span className="prompt-symbol">$</span>
-        <span className="prompt-text">
-          {isLogin ? 'todo --login' : 'todo --register'}
-        </span>
-      </div>
-
       <form onSubmit={handleSubmit} className="auth-form">
         {error && (
           <div className="error-box">
-            <p>❌ {error}</p>
+            <p>{error}</p>
           </div>
         )}
 
         {success && (
           <div className="success-box">
-            <p>✓ {success}</p>
+            <p>{success}</p>
           </div>
         )}
 
         <div className="form-group">
-          <label htmlFor="email">Email:</label>
+          <label htmlFor="email">Email</label>
           <input
             type="email"
             id="email"
@@ -76,7 +68,7 @@ function AuthForm() {
         </div>
 
         <div className="form-group">
-          <label htmlFor="password">Password:</label>
+          <label htmlFor="password">Password</label>
           <input
             type="password"
             id="password"
