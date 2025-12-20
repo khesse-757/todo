@@ -1,315 +1,305 @@
-# Todo App - Terminal Edition
+# Todo App
 
-A terminal-themed todo list application built as a learning project for full-stack development.
+A terminal-themed todo list application built as a full-stack learning project.
 
-**Live site:** Coming soon at `todo.kahdev.me`
+**Status:** In Development | **Version:** See [VERSION](VERSION) | **Releases:** [View Releases](https://github.com/khesse-757/todo/releases)
 
-![Status](https://img.shields.io/badge/status-in%20development-yellow)
+**Live Site:** Coming soon at `todo.kahdev.me`
+
+## Table of Contents
+
+- [Tech Stack](#tech-stack)
+- [Features](#features)
+- [Local Development](#local-development)
+- [Project Structure](#project-structure)
+- [API Reference](#api-reference)
+- [Architecture](#architecture)
+- [Design Philosophy](#design-philosophy)
 
 ## Tech Stack
 
-- **Frontend:** React with terminal aesthetic
-- **Backend:** Express.js REST API
-- **Database:** PostgreSQL
-- **Development:** Docker & Docker Compose
-- **Deployment:** GitHub Pages + Supabase (planned)
+| Layer           | Technology         | Purpose                     |
+|-----------------|--------------------|-----------------------------|
+| Frontend        | React              | User interface              |
+| Backend         | Express.js         | REST API                    |
+| Database        | PostgreSQL         | Data persistence            |
+| Auth            | JWT, bcrypt        | Authentication and security |
+| Dev Environment | Docker Compose     | Container orchestration     |
+| Deployment      | Supabase, GitHub Pages | Production hosting (planned) |
 
 ## Features
 
-✅ **Implemented:**
-- Full CRUD operations (Create, Read, Update, Delete todos)
+### Implemented
+
+- User registration and login
+- JWT-based authentication
+- Password hashing with bcrypt
+- Full CRUD operations for todos
+- User-isolated todo lists
 - Terminal-inspired UI with ASCII art
 - Docker-based development environment
-- PostgreSQL database with proper schema
-- REST API with Express.js
-- Real-time updates in browser
+- PostgreSQL with proper schema design
+- Persistent data storage via Docker volumes
 
-🚧 **Planned:**
-- User authentication (login/signup)
-- User-specific todo lists
-- Deploy to production (Supabase + GitHub Pages)
+### Planned
+
+- Deploy API to Supabase
+- Deploy frontend to GitHub Pages
+- Configure subdomain (todo.kahdev.me)
 - Edit todo titles inline
 - Due dates and priorities
+- OAuth providers (Google, GitHub)
 
 ## Local Development
 
 ### Prerequisites
 
-- **Docker Desktop** installed and running ([Download here](https://www.docker.com/products/docker-desktop))
-- **Git** for version control
-- A terminal/command line
+- [Docker Desktop](https://www.docker.com/products/docker-desktop) installed and running
+- Git
 
 ### Quick Start
 
-1. **Clone the repository:**
+1. Clone the repository:
 ```bash
 git clone git@github.com:khesse-757/todo.git
 cd todo
 ```
 
-2. **Copy environment template:**
+2. Copy environment template:
 ```bash
 cp .env.example .env
 ```
 
-3. **Start all services:**
+3. Start all services:
 ```bash
 docker compose up --build
 ```
 
-This will start three containers:
-- **Database** (PostgreSQL) on port `5432`
-- **API** (Express) on port `4000`
-- **Frontend** (React) on port `3000`
+4. Open your browser to `http://localhost:3000`
 
-4. **Open your browser:**
-```
-http://localhost:3000
-```
+### Services
 
-You should see the terminal-themed todo app with test data!
+| Service  | URL                   | Description       |
+|----------|-----------------------|-------------------|
+| Frontend | http://localhost:3000 | React application |
+| API      | http://localhost:4000 | Express REST API  |
+| Database | localhost:5432        | PostgreSQL        |
 
-### Development Workflow
-
-**Starting the app:**
+### Common Commands
 ```bash
+# Start all services
 docker compose up
-```
 
-**Stopping the app:**
-Press `Ctrl + C` in the terminal, then:
-```bash
-docker compose down
-```
-
-**Rebuild after changes to Dockerfiles or package.json:**
-```bash
+# Start with rebuild
 docker compose up --build
-```
 
-**View logs for a specific service:**
-```bash
+# Stop all services
+docker compose down
+
+# Stop and remove database volume (reset data)
+docker compose down -v
+
+# View logs for specific service
 docker logs todo-frontend
 docker logs todo-api
 docker logs todo-db
-```
 
-**Restart a specific service:**
-```bash
+# Restart specific service
 docker compose restart frontend
 docker compose restart api
 ```
 
 ### Database Access
 
-**Connect to PostgreSQL:**
+Connect to PostgreSQL:
 ```bash
 docker exec -it todo-db psql -U todo_user -d todo_app
 ```
 
-**Useful PostgreSQL commands:**
+Common queries:
 ```sql
--- List all tables
+-- List tables
 \dt
 
--- View table schema
+-- View schema
 \d users
 \d todos
 
--- View all users
+-- Query data
 SELECT * FROM users;
-
--- View all todos
 SELECT * FROM todos;
 
--- View todos with user information (JOIN)
+-- Join query
 SELECT users.email, todos.title, todos.completed 
 FROM todos 
 JOIN users ON todos.user_id = users.id;
 
--- Count todos by completion status
-SELECT completed, COUNT(*) 
-FROM todos 
-GROUP BY completed;
-
--- Exit PostgreSQL
+-- Exit
 \q
-```
-
-**Reset database (deletes all data):**
-```bash
-docker compose down -v
-docker compose up --build
-```
-This removes volumes and recreates the database from `database/init.sql`.
-
-### API Testing
-
-**Test API health:**
-```bash
-curl http://localhost:4000/api/health
-```
-
-**Get all todos for test user:**
-```bash
-curl http://localhost:4000/api/todos/2c3d6570-96fb-4a60-a2b4-11b28da57cb5
-```
-
-**Create a new todo:**
-```bash
-curl -X POST http://localhost:4000/api/todo \
-  -H "Content-Type: application/json" \
-  -d '{"userId":"2c3d6570-96fb-4a60-a2b4-11b28da57cb5","title":"Test from curl"}'
-```
-
-**Update a todo (replace TODO_ID):**
-```bash
-curl -X PUT http://localhost:4000/api/todos/TODO_ID \
-  -H "Content-Type: application/json" \
-  -d '{"completed":true}'
-```
-
-**Delete a todo (replace TODO_ID):**
-```bash
-curl -X DELETE http://localhost:4000/api/todos/TODO_ID
 ```
 
 ## Project Structure
 ```
 todo/
-├── frontend/              # React application
+├── frontend/                 # React application
 │   ├── src/
-│   │   ├── App.js        # Main React component with CRUD logic
-│   │   ├── App.css       # Terminal-themed styles
-│   │   ├── index.js      # React entry point
-│   │   └── index.css     # Global styles
-│   ├── public/           # Static assets
-│   ├── Dockerfile        # Frontend container config
-│   └── package.json      # Frontend dependencies
+│   │   ├── App.js           # Root component
+│   │   ├── App.css          # Styles
+│   │   ├── AuthContext.js   # Authentication state management
+│   │   ├── AuthForm.js      # Login and register forms
+│   │   ├── TodoList.js      # Todo CRUD interface
+│   │   ├── index.js         # Entry point
+│   │   └── index.css        # Global styles
+│   ├── public/
+│   │   └── index.html       # HTML template
+│   ├── Dockerfile
+│   └── package.json
 │
-├── api/                   # Express.js REST API
-│   ├── server.js         # API routes and database queries
-│   ├── Dockerfile        # API container config
-│   └── package.json      # API dependencies
+├── api/                      # Express REST API
+│   ├── server.js            # Routes and middleware
+│   ├── Dockerfile
+│   └── package.json
 │
-├── database/             # PostgreSQL configuration
-│   ├── init.sql          # Database schema and test data
-│   └── .env.example      # Database config template
+├── database/                 # PostgreSQL configuration
+│   ├── init.sql             # Schema and seed data
+│   └── .env.example
 │
-├── docker-compose.yml    # Multi-container orchestration
-├── .env.example          # Environment variables template
-├── .gitignore            # Git ignore rules
-└── README.md             # This file
+├── .github/
+│   └── workflows/
+│       └── release.yml      # Auto-release on version tags
+│
+├── docker-compose.yml        # Container orchestration
+├── .env.example              # Environment template
+├── .gitignore
+├── VERSION                   # Current version
+└── README.md
 ```
+
+## API Reference
+
+### Authentication
+
+#### Register User
+```
+POST /api/register
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "minimum6chars"
+}
+```
+
+#### Login
+```
+POST /api/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "minimum6chars"
+}
+
+Response:
+{
+  "token": "eyJhbG...",
+  "user": { "id": "...", "email": "..." }
+}
+```
+
+### Protected Endpoints
+
+All todo endpoints require the Authorization header:
+```
+Authorization: Bearer <token>
+```
+
+#### Get Current User
+```
+GET /api/me
+```
+
+#### List Todos
+```
+GET /api/todos
+```
+
+#### Create Todo
+```
+POST /api/todos
+Content-Type: application/json
+
+{
+  "title": "New todo item"
+}
+```
+
+#### Update Todo
+```
+PUT /api/todos/:id
+Content-Type: application/json
+
+{
+  "completed": true
+}
+```
+
+#### Delete Todo
+```
+DELETE /api/todos/:id
+```
+
+#### Health Check
+```
+GET /api/health
+```
+
+## Architecture
+```
+┌─────────────────────────────────────────┐
+│  Browser                                │
+│  http://localhost:3000                  │
+│  React (UI, State Management)           │
+└──────────────┬──────────────────────────┘
+               │
+               │ HTTP with JWT Token
+               │
+┌──────────────▼──────────────────────────┐
+│  API Server                             │
+│  http://localhost:4000                  │
+│  Express (Routes, Auth Middleware)      │
+└──────────────┬──────────────────────────┘
+               │
+               │ SQL Queries
+               │
+┌──────────────▼──────────────────────────┐
+│  Database                               │
+│  localhost:5432                         │
+│  PostgreSQL (Data, Relationships)       │
+└─────────────────────────────────────────┘
+```
+
+### Authentication Flow
+
+1. User submits credentials to `/api/login`
+2. API verifies password hash with bcrypt
+3. API creates JWT token containing user ID
+4. Frontend stores token in localStorage
+5. Frontend includes token in Authorization header
+6. API middleware verifies token on protected routes
+7. API extracts user ID from token for database queries
 
 ## Design Philosophy
 
 Terminal-inspired aesthetic matching [kahdev.me](https://kahdev.me):
 
-- **Colors:**
-  - Background: `#0d1117` (dark)
-  - Accent: `#3fb950` (green)
-  - Text: `#c9d1d9` (light gray)
-  - Borders: `#30363d` (gray)
-  
-- **Typography:**
-  - Font: Courier New (monospace)
-  - ASCII art headers
-  - Command-line inspired prompts
-
-- **UI Elements:**
-  - Table-based todo layout
-  - Bracket-style buttons: `[✓]` `[DEL]`
-  - Terminal prompt styling: `$ todo --list`
-
-## Architecture
-```
-┌─────────────────────────────────────────┐
-│  Browser (React)                        │
-│  http://localhost:3000                  │
-│  - User interface                       │
-│  - State management                     │
-└──────────────┬──────────────────────────┘
-               │
-               │ HTTP Requests (fetch)
-               ↓
-┌─────────────────────────────────────────┐
-│  API Server (Express)                   │
-│  http://localhost:4000                  │
-│  - REST endpoints                       │
-│  - Business logic                       │
-└──────────────┬──────────────────────────┘
-               │
-               │ SQL Queries (pg)
-               ↓
-┌─────────────────────────────────────────┐
-│  Database (PostgreSQL)                  │
-│  localhost:5432                         │
-│  - Data persistence                     │
-│  - Relationships & constraints          │
-└─────────────────────────────────────────┘
-```
-
-**Data Flow Example (Creating a Todo):**
-1. User types todo in React input and clicks "ADD"
-2. React sends POST request to `/api/todos`
-3. Express API validates and inserts into PostgreSQL
-4. PostgreSQL returns the created todo with ID
-5. API responds with todo data
-6. React updates state and re-renders UI
-
-## Learning
-
-This project is a hands-on exploration of:
-
-- ✅ **React fundamentals** - Components, hooks (useState, useEffect), event handling
-- ✅ **REST API design** - HTTP methods, endpoints, request/response cycle
-- ✅ **PostgreSQL** - Schema design, relationships, SQL queries
-- ✅ **Docker** - Containerization, multi-container apps, docker-compose
-- ✅ **Full-stack architecture** - How frontend, API, and database connect
-- 🚧 **Authentication** - User registration, login, session management (planned)
-- 🚧 **Deployment** - Supabase backend, GitHub Pages frontend (planned)
-
-## Common Issues
-
-**Port already in use:**
-```bash
-# Find process using port 3000
-lsof -ti:3000 | xargs kill -9
-
-# Find process using port 4000
-lsof -ti:4000 | xargs kill -9
-
-# Find process using port 5432 (local PostgreSQL)
-brew services stop postgresql  # macOS
-```
-
-**Docker daemon not running:**
-- Open Docker Desktop and wait for it to start
-- Look for whale icon in menu bar (macOS)
-
-**Changes not reflecting:**
-- React hot-reload should work automatically
-- If not, rebuild: `docker compose up --build`
-
-**Database connection errors:**
-- Check all containers are running: `docker ps`
-- View API logs: `docker logs todo-api`
-- Verify `.env` file exists with correct credentials
-
-## Status Checklist
-
-- [x] Docker development environment
-- [x] PostgreSQL database with schema
-- [x] Express REST API with CRUD endpoints
-- [x] React frontend with terminal theme
-- [x] Full CRUD operations working
-- [x] Database persistence
-- [ ] User authentication system
-- [ ] Edit todo titles inline
-- [ ] Deploy API to Supabase
-- [ ] Deploy frontend to GitHub Pages
-- [ ] Configure subdomain (todo.kahdev.me)
+| Element    | Value                   |
+|------------|-------------------------|
+| Background | #0d1117 (dark)          |
+| Accent     | #3fb950 (green)         |
+| Text       | #c9d1d9 (light gray)    |
+| Borders    | #30363d (gray)          |
+| Font       | Courier New (monospace) |
 
 ## License
 
