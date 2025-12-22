@@ -43,11 +43,11 @@ export function AuthProvider({ children }) {
   };
 
   // Register new user
-  const register = async (email, password) => {
+  const register = async (email, password, captchaToken = null) => {
     const response = await fetch(`${API_URL}/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ email, password, captchaToken })
     });
 
     const data = await response.json();

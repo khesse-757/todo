@@ -434,3 +434,15 @@
 .loading-box p {
   margin: 0;
 }
+
+/* ============================================
+   TURNSTILE CAPTCHA
+   ============================================ */
+
+.turnstile-widget {
+  margin: 1rem 0;
+}
+
+.turnstile-widget iframe {
+  border-radius: 4px;
+}

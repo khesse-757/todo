@@ -18,17 +18,17 @@ A terminal-themed todo list application built as a full-stack learning project.
 
 ## Tech Stack
 
-| Layer           | Technology         | Purpose                     |
-|-----------------|--------------------|-----------------------------|
-| Frontend        | React              | User interface              |
-| Backend         | Express.js         | REST API                    |
-| Database        | PostgreSQL         | Data persistence            |
-| Auth            | JWT, bcrypt        | Authentication and security |
-| Dev Environment | Docker Compose     | Container orchestration     |
-| Testing         | Jest, Supertest, React Testing Library | Automated tests |
-| Documentation   | JSDoc, Docdash     | Auto-generated API docs     |
-| CI/CD           | GitHub Actions     | Automated testing and docs  |
-| Deployment      | Supabase, GitHub Pages | Production hosting (planned) |
+| Layer           | Technology                              | Purpose                     |
+|-----------------|-----------------------------------------|-----------------------------|
+| Frontend        | React                                   | User interface              |
+| Backend         | Express.js                              | REST API                    |
+| Database        | PostgreSQL                              | Data persistence            |
+| Auth            | JWT, bcrypt                             | Authentication and security |
+| Bot Protection  | Cloudflare Turnstile                    | CAPTCHA for registration    |
+| Dev Environment | Docker Compose                          | Container orchestration     |
+| Testing         | Jest, Supertest, React Testing Library  | Automated tests             |
+| Documentation   | JSDoc, Docdash                          | Auto-generated API docs     |
+| CI/CD           | GitHub Actions                          | Automated testing and docs  |
 
 ## Features
 
@@ -37,6 +37,7 @@ A terminal-themed todo list application built as a full-stack learning project.
 - User registration and login
 - JWT-based authentication
 - Password hashing with bcrypt
+- CAPTCHA protection on registration (Cloudflare Turnstile)
 - Full CRUD operations for todos
 - Inline editing of todo titles
 - User-isolated todo lists
@@ -57,10 +58,25 @@ A terminal-themed todo list application built as a full-stack learning project.
 
 ## Documentation
 
-- **[API Documentation](api/docs/index.html)** - Auto-generated JSDoc reference
 - **[Architecture](ARCHITECTURE.md)** - System design with Mermaid diagrams
+- **[API Reference](api/docs/)** - Auto-generated JSDoc documentation
 
-To regenerate API documentation locally:
+### Viewing API Documentation
+
+The API documentation is auto-generated HTML. To view it:
+
+1. Clone the repository
+2. Open the docs in your browser:
+```bash
+open api/docs/index.html
+```
+
+Or on Linux:
+```bash
+xdg-open api/docs/index.html
+```
+
+### Regenerating Documentation
 ```bash
 cd api
 npm run docs
@@ -72,6 +88,7 @@ npm run docs
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop) installed and running
 - Git
+- Cloudflare account (for CAPTCHA - optional for development)
 
 ### Quick Start
 
@@ -86,12 +103,26 @@ cd todo
 cp .env.example .env
 ```
 
-3. Start all services:
+3. (Optional) Add Cloudflare Turnstile keys to `.env`:
+```env
+TURNSTILE_SITE_KEY=your_site_key
+TURNSTILE_SECRET_KEY=your_secret_key
+```
+
+To get Turnstile keys:
+1. Go to [Cloudflare Dashboard](https://dash.cloudflare.com)
+2. Navigate to Turnstile
+3. Add a site with domain `localhost`
+4. Copy the site key and secret key
+
+> **Note:** CAPTCHA is optional for local development. If keys are not set, registration works without CAPTCHA verification.
+
+4. Start all services:
 ```bash
 docker compose up --build
 ```
 
-4. Open your browser to `http://localhost:3000`
+5. Open your browser to `http://localhost:3000`
 
 ### Services
 
@@ -178,6 +209,22 @@ cd frontend
 npm run test:ci
 ```
 
+### Testing CAPTCHA
+
+Cloudflare provides test keys for development:
+
+**Always Passes:**
+```env
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+```
+
+**Always Fails:**
+```env
+TURNSTILE_SITE_KEY=2x00000000000000000000AB
+TURNSTILE_SECRET_KEY=2x0000000000000000000000000000000AA
+```
+
 ### Continuous Integration
 
 Tests run automatically on:
@@ -201,7 +248,7 @@ todo/
 │   │   ├── App.js           # Root component
 │   │   ├── App.css          # Styles
 │   │   ├── AuthContext.js   # Authentication state
-│   │   ├── AuthForm.js      # Login/register forms
+│   │   ├── AuthForm.js      # Login/register forms with CAPTCHA
 │   │   ├── TodoList.js      # Todo CRUD interface
 │   │   ├── index.js         # Entry point
 │   │   └── setupTests.js    # Test configuration
@@ -213,6 +260,7 @@ todo/
 ├── api/                      # Express REST API
 │   ├── __tests__/           # API tests
 │   ├── docs/                # Generated documentation
+│   ├── scripts/             # Build scripts
 │   ├── app.js               # Express app module
 │   ├── server.js            # Server entry point
 │   ├── jsdoc.json           # Documentation config
@@ -244,9 +292,12 @@ Content-Type: application/json
 
 {
   "email": "user@example.com",
-  "password": "minimum6chars"
+  "password": "minimum6chars",
+  "captchaToken": "turnstile-token"
 }
 ```
+
+> **Note:** `captchaToken` is required when Turnstile is configured.
 
 #### Login
 ```
@@ -350,6 +401,16 @@ Terminal-inspired aesthetic matching [kahdev.me](https://kahdev.me):
 | Text       | #c9d1d9 (light gray)    |
 | Borders    | #30363d (gray)          |
 | Font       | Courier New (monospace) |
+
+## Security
+
+| Feature | Implementation |
+|---------|----------------|
+| Password Storage | bcrypt with 10 salt rounds |
+| Authentication | JWT tokens (24h expiration) |
+| Bot Protection | Cloudflare Turnstile CAPTCHA |
+| Token Storage | localStorage (client-side) |
+| API Protection | Bearer token authentication |
 
 ## License
 

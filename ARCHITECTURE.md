@@ -70,6 +70,75 @@ sequenceDiagram
     A-->>R: Todo data
     R-->>B: Update UI
 ```
+## CAPTCHA Verification Flow
+
+Cloudflare Turnstile protects registration from bots.
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant T as Turnstile Widget
+    participant R as React App
+    participant A as Express API
+    participant C as Cloudflare
+
+    Note over B,C: Registration with CAPTCHA
+    B->>R: Click Register tab
+    R->>T: Render Turnstile widget
+    T->>C: Load challenge
+    C-->>T: Display challenge
+    B->>T: Complete challenge
+    T->>C: Verify interaction
+    C-->>T: Return token
+    T->>R: Callback with token
+    R->>R: Store captchaToken in state
+
+    B->>R: Submit registration form
+    R->>A: POST /api/register<br/>{email, password, captchaToken}
+    A->>C: POST /turnstile/v0/siteverify<br/>{secret, response: captchaToken}
+    C-->>A: {success: true/false}
+
+    alt CAPTCHA Valid
+        A->>A: Hash password (bcrypt)
+        A->>A: Create user in database
+        A-->>R: Success response
+        R-->>B: Show login form
+    else CAPTCHA Invalid
+        A-->>R: 400 CAPTCHA verification failed
+        R-->>B: Show error, reset widget
+    end
+```
+
+### CAPTCHA Configuration
+```mermaid
+flowchart TD
+    subgraph "Environment Variables"
+        SK[TURNSTILE_SITE_KEY]
+        SEC[TURNSTILE_SECRET_KEY]
+    end
+
+    subgraph "Frontend"
+        SK --> Widget[Turnstile Widget]
+        Widget --> Token[Generate Token]
+    end
+
+    subgraph "API"
+        SEC --> Verify[Verify Token]
+        Token --> Verify
+        Verify --> CF[Cloudflare API]
+    end
+
+    CF --> Result{Valid?}
+    Result -->|Yes| Allow[Allow Registration]
+    Result -->|No| Deny[Deny Registration]
+```
+
+### Development vs Production
+
+| Environment | Behavior |
+|-------------|----------|
+| No keys set | CAPTCHA skipped, registration works without verification |
+| Test keys | Always pass or always fail (for testing) |
+| Real keys | Full CAPTCHA verification required |
 
 ## Data Flow
 
@@ -268,6 +337,19 @@ flowchart LR
     Encoded[Base64 Encoded Token]
 ```
 
+### Bot Protection
+```mermaid
+flowchart TD
+    Request[Registration Request] --> Check{CAPTCHA Configured?}
+    Check -->|No| Allow[Allow Registration]
+    Check -->|Yes| HasToken{Has Token?}
+    HasToken -->|No| Reject1[400: CAPTCHA Required]
+    HasToken -->|Yes| Verify[Verify with Cloudflare]
+    Verify --> Valid{Valid?}
+    Valid -->|Yes| Allow
+    Valid -->|No| Reject2[400: Verification Failed]
+```
+
 ## Docker Architecture
 
 ### Container Communication
@@ -409,6 +491,7 @@ todo/
 | Database | PostgreSQL | SQL learning, Supabase compatible |
 | Auth Strategy | JWT | Stateless, industry standard |
 | Password Hashing | bcrypt | Industry standard, built-in salt |
+| Bot Protection | Cloudflare Turnstile | Free, privacy-focused, easy setup |
 | Containerization | Docker Compose | Consistent dev environment |
 | Styling | Plain CSS | Learning focus, no framework overhead |
 | API Testing | Jest + Supertest | Standard Node.js testing stack |

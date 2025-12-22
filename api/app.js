@@ -81,11 +81,12 @@ const createApp = (pool) => {
    * @function
    * @param {string} req.body.email - User's email address
    * @param {string} req.body.password - User's password (min 6 characters)
+   * @param {string} req.body.captchaToken - Cloudflare Turnstile token
    * @returns {Object} Success message and user data
    * @throws {400} Email and password are required
    * @throws {400} Password must be at least 6 characters
+   * @throws {400} CAPTCHA verification failed
    * @throws {409} User with this email already exists
-   * @example
    * // Request body
    * {
    *   "email": "user@example.com",
@@ -101,9 +102,9 @@ const createApp = (pool) => {
    *   }
    * }
    */
-  app.post('/api/register', async (req, res) => {
+app.post('/api/register', async (req, res) => {
     try {
-      const { email, password } = req.body;
+      const { email, password, captchaToken } = req.body;
 
       if (!email || !password) {
         return res.status(400).json({ error: 'Email and password are required.' });
@@ -111,6 +112,30 @@ const createApp = (pool) => {
 
       if (password.length < 6) {
         return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+      }
+
+      // Verify Turnstile CAPTCHA
+      const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+      if (turnstileSecret && turnstileSecret !== 'your_turnstile_secret_key') {
+        if (!captchaToken) {
+          return res.status(400).json({ error: 'CAPTCHA verification required.' });
+        }
+
+        const verifyResponse = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            secret: turnstileSecret,
+            response: captchaToken
+          })
+        });
+
+        const verifyResult = await verifyResponse.json();
+
+        if (!verifyResult.success) {
+          console.log('CAPTCHA verification failed:', verifyResult);
+          return res.status(400).json({ error: 'CAPTCHA verification failed. Please try again.' });
+        }
       }
 
       const existingUser = await pool.query(
