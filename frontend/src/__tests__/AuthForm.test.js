@@ -71,7 +71,7 @@ describe('AuthForm', () => {
     });
   });
 
-  it('calls register with email and password when in register mode', async () => {
+  it('calls register with email, password, and null captchaToken when in register mode', async () => {
     mockRegister.mockResolvedValueOnce({});
     render(<AuthForm />);
 
@@ -86,7 +86,7 @@ describe('AuthForm', () => {
     fireEvent.click(submitButton);
 
     await waitFor(() => {
-      expect(mockRegister).toHaveBeenCalledWith('new@example.com', 'password123');
+      expect(mockRegister).toHaveBeenCalledWith('new@example.com', 'password123', null);
     });
   });
 
